@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);              // keeps best scores, chosen table and sound setting
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setTextZoom(100);                        // ignore the phone's font-size setting: the game is laid out in fixed pixels
         s.setAllowFileAccess(true);
         web.setWebViewClient(new WebViewClient());
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);

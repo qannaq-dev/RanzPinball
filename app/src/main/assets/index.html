@@ -35,11 +35,11 @@ img{max-width:100%}[hidden]{display:none!important}
 }
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#app{height:100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;
+#app{height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:8px}
 
 /* HUD */
-#hud{display:flex;align-items:stretch;gap:6px;font-family:var(--display)}
+#hud{display:flex;align-items:stretch;gap:6px;font-family:var(--display);min-width:0}
 .cell{background:var(--panel);padding:5px 8px;display:flex;flex-direction:column;justify-content:center;gap:1px;
   box-shadow:inset 0 0 0 2px #0008, inset 2px 2px 0 2px #ffffff10;min-width:0}
 .cell small{font-size:9px;letter-spacing:.12em;color:var(--dim)}
@@ -56,6 +56,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);touch-action:n
 #mute[aria-pressed="true"]{color:var(--dim)}
 #menuBtn{color:var(--gold)}
 @media (max-width:370px){#hiCell{display:none}}
+#hud.tight{gap:4px}#hud.tight .cell{padding:4px 5px}#hud.tight #mute,#hud.tight #menuBtn{padding:0 5px}
+#hud.tighter #hiCell{display:none}
 
 /* Middle: table + launcher */
 #mid{display:flex;justify-content:center;align-items:stretch;gap:8px;min-height:0}
@@ -137,7 +139,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <div id="stage">
       <canvas id="cv" aria-label="Pinball table"></canvas>
       <div class="overlay" id="menu">
-        <p class="brand">RANZPINBALL <span class="ver">v1.04</span></p>
+        <p class="brand">RANZPINBALL <span class="ver">v1.05</span></p>
         <h1 id="menuTitle">Block<br>Quarry</h1>
         <p class="sub">Pixel pinball for your thumbs</p>
         <h2>TABLE</h2>
@@ -153,7 +155,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
         <button class="big" id="resumeBtn">KEEP PLAYING</button>
         <button class="theme" id="quitBtn" style="justify-content:center;max-width:220px"><b>CHANGE TABLE</b></button>
         <p class="help">Changing table ends this game.</p>
-        <p class="ver">RanzPinball v1.04</p>
+        <p class="ver">RanzPinball v1.05</p>
       </div>
       <div class="overlay" id="over" hidden>
         <h2>GAME OVER</h2>
@@ -934,15 +936,20 @@ function hud(){
   if(score!==lastScore){lastScore=score;fitScore();}
   if(balls!==lastBalls){$('balls').innerHTML=[0,1,2].map(i=>`<i class="${i<balls?'':'gone'}"></i>`).join('');lastBalls=balls;}
   if(mult!==lastMult){$('mult').textContent='x'+mult;lastMult=mult;}
-  const h=Math.max(hi,score);if(h!==lastHi){lastHi=h;$('hi').textContent=short(h);}
+  const h=Math.max(hi,score);if(h!==lastHi){lastHi=h;$('hi').textContent=short(h);fitHud();}
 }
 // Big numbers: BEST always goes short (4.34M); SCORE shrinks its digits first and only goes short if they still do not fit.
 let lastHi=-1;
 function short(n){if(n<100000)return n.toLocaleString('en-US');
   const [d,u]=n<1e6?[1e3,'K']:n<1e9?[1e6,'M']:[1e9,'B'];const v=n/d;return (v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+u;}
+// If the bar would ever spill past the screen (large system text, very narrow phone), tighten it step by step.
+function fitHud(){const h=$('hud');h.classList.remove('tight','tighter');
+  if(h.scrollWidth>h.clientWidth+1)h.classList.add('tight');
+  if(h.scrollWidth>h.clientWidth+1)h.classList.add('tighter');}
 function fitScore(){const el=$('score'),txt=score.toLocaleString('en-US');el.textContent=txt;
   el.style.fontSize=txt.length<=7?'':txt.length<=9?'16px':'13px';
-  if(el.scrollWidth>el.clientWidth+1){el.textContent=short(score);el.style.fontSize='';}}
+  if(el.scrollWidth>el.clientWidth+1){el.textContent=short(score);el.style.fontSize='';}
+  fitHud();}
 addEventListener('resize',()=>{lastScore=-1;});
 const rail=$('rail'),knob=$('knob'),spring=$('spring'),meter=$('meter');
 let railH=300,knobH=58,travel=200;
@@ -1037,7 +1044,7 @@ addEventListener('resize',resize);
 if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 // Re-fit whenever the space really changes: late safe-area insets on iPhone, font swap, rotation.
 let fitQueued=false;
-function refit(){if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;resize();});}
+function refit(){if(fitQueued)return;fitQueued=true;requestAnimationFrame(()=>{fitQueued=false;resize();lastScore=-1;});}
 if(window.ResizeObserver){const ro=new ResizeObserver(refit);ro.observe($('mid'));ro.observe($('app'));}
 addEventListener('orientationchange',()=>setTimeout(resize,250));
 addEventListener('pageshow',refit);
