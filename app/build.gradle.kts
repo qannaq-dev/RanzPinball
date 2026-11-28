@@ -15,8 +15,8 @@ android {
         applicationId = "com.ranzpinball"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.03"
+        versionCode = 5
+        versionName = "1.04"
     }
 
     signingConfigs {
